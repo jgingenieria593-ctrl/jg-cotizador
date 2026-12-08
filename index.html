@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cotizador Móvil - JG Ingeniería</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --primary: #0f2942;
+      --primary-light: #1c446b;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      overflow-x: hidden;
+    }
+
+    header.app-header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header.app-header h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    header.app-header span {
+      font-size: 0.78rem;
+      background: rgba(255,255,255,0.15);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .tab-section {
+      display: none;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      border: 1px solid #e2e8f0;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 11px;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(2,132,199,0.15);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-dark {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      width: auto;
+    }
+
+    .btn-sm {
+      padding: 7px 10px;
+      font-size: 0.84rem;
+      width: auto;
+    }
+
+    .rubro-fields {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 8px;
+      margin-bottom: 10px;
+    }
+
+    .item-list-card {
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #f8fafc;
+    }
+
+    .item-list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .item-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: #e0f2fe;
+      color: #0369a1;
+      margin-bottom: 4px;
+    }
+
+    .totals-box {
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+
+    .total-line.grand {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+      border-top: 2px solid #cbd5e1;
+      padding-top: 8px;
+      margin-top: 6px;
+      margin-bottom: 0;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid #cbd5e1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 60;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+
+    nav.bottom-nav button {
+      background: none;
+      border: none;
+      padding: 10px 4px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    nav.bottom-nav button.active {
+      color: var(--accent);
+      background: #f0f9ff;
+    }
+
+    /* Modal Vista Previa */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      z-index: 100;
+      overflow-y: auto;
+      padding: 12px;
+    }
+
+    .modal-overlay.open {
+      display: block;
+    }
+
+    .modal-bar {
+      max-width: 800px;
+      margin: 0 auto 10px auto;
+      background: #fff;
+      padding: 10px 12px;
+      border-radius: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 105;
+    }
+
+    .preview-scroll-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 24px;
+    }
+
+    /* Documento Cotización A4 fijo para exportación limpia */
+    #quote-document {
+      width: 794px;
+      min-height: 1123px;
+      background: #ffffff;
+      color: #1e293b;
+      margin: 0 auto;
+      padding: 40px 44px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .doc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 3px solid #0f2942;
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+    }
+
+    .doc-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      max-width: 60%;
+    }
+
+    .doc-logo {
+      max-width: 85px;
+      max-height: 85px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .doc-company-name {
+      font-size: 24px;
+      font-weight: 800;
+      color: #0f2942;
+      line-height: 1.15;
+    }
+
+    .doc-company-sub {
+      font-size: 12.5px;
+      color: #475569;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .doc-meta-box {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0284c7;
+      padding: 12px 16px;
+      border-radius: 6px;
+      text-align: right;
+      min-width: 225px;
+    }
+
+    .doc-meta-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0284c7;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .doc-meta-num {
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f2942;
+      margin: 3px 0;
+    }
+
+    .doc-meta-detail {
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.45;
+    }
+
+    .doc-client-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .doc-client-box strong {
+      color: #0f2942;
+    }
+
+    table.doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+      font-size: 13px;
+    }
+
+    table.doc-table th {
+      background: #0f2942;
+      color: #ffffff;
+      text-align: left;
+      padding: 10px 10px;
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    table.doc-table td {
+      padding: 10px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+
+    table.doc-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .doc-bottom-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 20px;
+      align-items: start;
+      margin-top: 10px;
+    }
+
+    .doc-ref-img-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 10px;
+      background: #f8fafc;
+      text-align: center;
+    }
+
+    .doc-ref-img-box img {
+      max-width: 100%;
+      max-height: 210px;
+      object-fit: contain;
+      border-radius: 4px;
+      display: block;
+      margin: 0 auto 6px auto;
+    }
+
+    .doc-ref-caption {
+      font-size: 11.5px;
+      color: #475569;
+      font-style: italic;
+    }
+
+    .doc-totals-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    .doc-totals-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .doc-totals-table tr.doc-grand td {
+      background: #0f2942;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 15.5px;
+      border: none;
+    }
+
+    .doc-terms {
+      margin-top: 24px;
+      padding-top: 12px;
+      border-top: 1px solid #cbd5e1;
+      font-size: 11.5px;
+      color: #475569;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+
+    .doc-terms-title {
+      font-weight: 700;
+      color: #0f2942;
+      margin-bottom: 4px;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .mat-row {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr auto;
+      gap: 6px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div>
+      <h1 id="header-biz-name">JG Ingeniería</h1>
+    </div>
+    <span id="header-quote-badge">COT-2026-001</span>
+  </header>
+
+  <div id="toast" class="toast">Mensaje</div>
+
+  <main>
+    <!-- PESTAÑA 1: NUEVA COTIZACIÓN -->
+    <section id="tab-cotizar" class="tab-section active">
+      <div class="card">
+        <div class="card-title">
+          <span>1. Datos de Cotización y Cliente</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="resetCurrentQuote()">+ Nueva</button>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>N° Orden / Cotización</label>
+            <input type="text" id="q-number" oninput="updateHeaderBadge()" />
+          </div>
+          <div class="form-group">
+            <label>Fecha de emisión</label>
+            <input type="date" id="q-date" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nombre del Cliente *</label>
+            <input type="text" id="q-client" placeholder="Ej. Ing. Carlos Mendoza" />
+          </div>
+          <div class="form-group">
+            <label>Validez (días)</label>
+            <input type="number" id="q-validity" value="15" min="1" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Empresa / Proyecto (opcional)</label>
+            <input type="text" id="q-project" placeholder="Ej. Planta Lácteos / Prototipo" />
+          </div>
+          <div class="form-group">
+            <label>RUC / Cédula o Teléfono (opcional)</label>
+            <input type="text" id="q-client-id" placeholder="Ej. 0104567890" />
+          </div>
+        </div>
+      </div>
+
+      <!-- AGREGAR ÍTEM -->
+      <div class="card">
+        <div class="card-title">2. Agregar Ítem / Servicio</div>
+        <div class="form-group">
+          <label>Línea de Servicio (Rubro)</label>
+          <select id="item-category" onchange="renderCategoryFields()">
+            <option value="3d_print">Impresión 3D</option>
+            <option value="3d_design">Diseño 3D (CAD)</option>
+            <option value="electronics">Proyectos Electrónicos</option>
+            <option value="automation">Tableros de Automatización</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Descripción comercial (lo que verá el cliente) *</label>
+          <input type="text" id="item-desc" placeholder="Ej. Fabricación de carcasa técnica en PETG" />
+        </div>
+
+        <div id="dynamic-rubro-fields" class="rubro-fields"></div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Cantidad</label>
+            <input type="number" id="item-qty" value="1" min="1" step="1" oninput="recalcUnitPrice()" />
+          </div>
+          <div class="form-group">
+            <label>Precio Unitario Final ($ USD)</label>
+            <input type="number" id="item-unit-price" step="0.01" min="0" placeholder="0.00" />
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="addItemToQuote()">+ Agregar Ítem a la Cotización</button>
+      </div>
+
+      <!-- LISTA DE ÍTEMS AGREGADOS -->
+      <div class="card">
+        <div class="card-title">
+          <span>3. Detalle Cotizado (<span id="items-count">0</span>)</span>
+        </div>
+        <div id="items-container">
+          <p style="color: var(--muted); font-size: 0.88rem; text-align: center; padding: 10px 0;">
+            Aún no has agregado ítems a esta cotización.
+          </p>
+        </div>
+      </div>
+
+      <!-- IMAGEN DE REFERENCIA -->
+      <div class="card">
+        <div class="card-title">4. Imagen de Referencia (Opcional)</div>
+        <div class="form-group">
+          <label>Subir foto, render 3D o esquema desde celular</label>
+          <input type="file" id="q-ref-image-input" accept="image/*" onchange="handleRefImageUpload(event)" />
+        </div>
+        <div id="ref-image-preview-wrap" style="display:none; margin-top:8px; text-align:center;">
+          <img id="ref-image-preview" src="" alt="Referencia" style="max-height:140px; border-radius:8px; border:1px solid #cbd5e1;" />
+          <div class="form-group" style="margin-top:6px; text-align:left;">
+            <label>Pie de imagen (opcional)</label>
+            <input type="text" id="q-ref-caption" placeholder="Ej. Vista previa del modelo 3D / diagrama" />
+          </div>
+          <button type="button" class="btn btn-danger" onclick="removeRefImage()">Quitar imagen</button>
+        </div>
+      </div>
+
+      <!-- TOTALES Y CONDICIONES -->
+      <div class="card">
+        <div class="card-title">5. Resumen, IVA y Condiciones</div>
+        <div class="form-row" style="align-items: center; margin-bottom: 10px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="checkbox" id="q-apply-iva" checked onchange="recalcTotals()" style="width:auto;" />
+              Aplicar IVA (%)
+            </label>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <input type="number" id="q-iva-rate" value="15" min="0" max="100" step="0.1" oninput="recalcTotals()" />
+          </div>
+        </div>
+
+        <div class="totals-box">
+          <div class="total-line">
+            <span>Subtotal:</span>
+            <strong id="display-subtotal">$0.00</strong>
+          </div>
+          <div class="total-line">
+            <span>IVA (<span id="display-iva-pct">15</span>%):</span>
+            <strong id="display-iva">$0.00</strong>
+          </div>
+          <div class="total-line grand">
+            <span>TOTAL:</span>
+            <span id="display-total">$0.00</span>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 12px;">
+          <label>Términos y Condiciones</label>
+          <textarea id="q-terms"></textarea>
+        </div>
+
+        <button type="button" class="btn btn-dark" onclick="openPreviewModal()" style="margin-bottom:8px;">
+          Vista Previa / Exportar PDF o Imagen
+        </button>
+        <div class="action-grid">
+          <button type="button" class="btn btn-success" onclick="saveCurrentQuote()">Guardar Cotización</button>
+          <button type="button" class="btn btn-outline" onclick="exportDirect('png')">Descargar PNG</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 2: HISTORIAL -->
+    <section id="tab-historial" class="tab-section">
+      <div class="card">
+        <div class="card-title">Cotizaciones Guardadas</div>
+        <div class="form-group">
+          <input type="text" id="history-search" placeholder="Buscar por cliente o N° cotización..." oninput="renderHistory()" />
+        </div>
+        <div id="history-list"></div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 3: AJUSTES -->
+    <section id="tab-ajustes" class="tab-section">
+      <div class="card">
+        <div class="card-title">Datos de la Empresa</div>
+        <div class="form-group">
+          <label>Nombre del Negocio</label>
+          <input type="text" id="cfg-biz-name" />
+        </div>
+        <div class="form-group">
+          <label>Especialidad / Eslogan</label>
+          <input type="text" id="cfg-biz-sub" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Teléfono / WhatsApp</label>
+            <input type="text" id="cfg-biz-phone" />
+          </div>
+          <div class="form-group">
+            <label>Correo / Web</label>
+            <input type="text" id="cfg-biz-email" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Ciudad / Dirección</label>
+          <input type="text" id="cfg-biz-city" />
+        </div>
+        <div class="form-group">
+          <label>Logo de la Empresa (opcional)</label>
+          <input type="file" accept="image/*" onchange="handleLogoUpload(event)" />
+          <div id="cfg-logo-preview-wrap" style="display:none; margin-top:8px;">
+            <img id="cfg-logo-preview" src="" style="max-height:70px; border-radius:6px; border:1px solid #cbd5e1;" />
+            <button type="button" class="btn btn-danger" onclick="removeLogo()" style="margin-left:8px;">Borrar Logo</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Tarifas Impresión 3D (Materiales)</div>
+        <p style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">
+          Define cada filamento con su costo por gramo ($/g) y tarifa base por hora de máquina ($/h).
+        </p>
+        <div id="cfg-materials-list"></div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="addMaterialRow()" style="margin-top:6px;">+ Añadir Material</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Tarifas Diseño 3D, Electrónica y Tableros</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Diseño 3D Básico ($/h)</label>
+            <input type="number" id="cfg-cad-basic" step="0.5" />
+          </div>
+          <div class="form-group">
+            <label>Diseño 3D Medio ($/h)</label>
+            <input type="number" id="cfg-cad-mid" step="0.5" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Diseño 3D Avanzado ($/h)</label>
+            <input type="number" id="cfg-cad-adv" step="0.5" />
+          </div>
+          <div class="form-group">
+            <label>IVA por defecto (%)</label>
+            <input type="number" id="cfg-iva" step="0.1" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Hora Electrónica ($/h)</label>
+            <input type="number" id="cfg-elec-hour" step="0.5" />
+          </div>
+          <div class="form-group">
+            <label>Margen Componentes Elec. (%)</label>
+            <input type="number" id="cfg-elec-margin" step="1" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Hora Tableros Auto. ($/h)</label>
+            <input type="number" id="cfg-auto-hour" step="0.5" />
+          </div>
+          <div class="form-group">
+            <label>Margen Materiales Tablero (%)</label>
+            <input type="number" id="cfg-auto-margin" step="1" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Numeración y Condiciones por Defecto</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Prefijo Cotización</label>
+            <input type="text" id="cfg-prefix" />
+          </div>
+          <div class="form-group">
+            <label>Siguiente Número</label>
+            <input type="number" id="cfg-next-num" min="1" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Términos y Condiciones Base</label>
+          <textarea id="cfg-terms"></textarea>
+        </div>
+        <button type="button" class="btn btn-success" onclick="saveSettings()">Guardar Toda la Configuración</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Respaldo de Seguridad (JSON)</div>
+        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
+          Exporta tus tarifas e historial para guardarlos en Google Drive o pasarlos a otro teléfono.
+        </p>
+        <div class="action-grid">
+          <button type="button" class="btn btn-outline" onclick="exportBackupJSON()">Exportar Respaldo</button>
+          <label class="btn btn-outline" style="margin:0; cursor:pointer;">
+            Importar Respaldo
+            <input type="file" accept=".json" onchange="importBackupJSON(event)" style="display:none;" />
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- NAVEGACIÓN INFERIOR -->
+  <nav class="bottom-nav">
+    <button type="button" class="active" onclick="switchTab('cotizar', this)">
+      <span>📝</span>
+      <span>Cotizar</span>
+    </button>
+    <button type="button" onclick="switchTab('historial', this)">
+      <span>📂</span>
+      <span>Historial</span>
+    </button>
+    <button type="button" onclick="switchTab('ajustes', this)">
+      <span>⚙️</span>
+      <span>Ajustes</span>
+    </button>
+  </nav>
+
+  <!-- MODAL DE VISTA PREVIA Y EXPORTACIÓN -->
+  <div id="preview-modal" class="modal-overlay">
+    <div class="modal-bar">
+      <button type="button" class="btn btn-outline btn-sm" onclick="closePreviewModal()">← Volver</button>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="generateExport('pdf')">📄 PDF</button>
+        <button type="button" class="btn btn-success btn-sm" onclick="generateExport('png')">🖼️ Imagen PNG</button>
+        <button type="button" class="btn btn-dark btn-sm" onclick="shareImageNative()">📤 Compartir</button>
+      </div>
+    </div>
+
+    <div class="preview-scroll-wrapper">
+      <div id="quote-document">
+        <div>
+          <div class="doc-header">
+            <div class="doc-brand">
+              <img id="doc-logo-img" class="doc-logo" src="" alt="Logo" style="display:none;" />
+              <div>
+                <div class="doc-company-name" id="doc-biz-name">JG Ingeniería</div>
+                <div class="doc-company-sub" id="doc-biz-sub">Ingeniería Electrónica • Impresión 3D • Automatización Industrial</div>
+                <div class="doc-company-sub" id="doc-biz-contact"></div>
+              </div>
+            </div>
+            <div class="doc-meta-box">
+              <div class="doc-meta-title">Cotización</div>
+              <div class="doc-meta-num" id="doc-q-num">COT-2026-001</div>
+              <div class="doc-meta-detail">
+                <div>Fecha: <strong id="doc-q-date"></strong></div>
+                <div>Validez: <strong id="doc-q-val">15 días</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="doc-client-box">
+            <div>
+              <div><strong>Cliente:</strong> <span id="doc-client-name"></span></div>
+              <div id="doc-client-project-row" style="margin-top:4px;"><strong>Proyecto / Empresa:</strong> <span id="doc-client-project"></span></div>
+            </div>
+            <div>
+              <div id="doc-client-id-row"><strong>RUC / CI / Tel:</strong> <span id="doc-client-id"></span></div>
+              <div style="margin-top:4px;"><strong>Moneda:</strong> Dólares (USD $)</div>
+            </div>
+          </div>
+
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th style="width: 7%;">#</th>
+                <th style="width: 47%;">Descripción del Servicio / Producto</th>
+                <th style="width: 18%;">Tiempo Est.</th>
+                <th style="width: 8%; text-align:center;">Cant.</th>
+                <th style="width: 10%; text-align:right;">P. Unit.</th>
+                <th style="width: 10%; text-align:right;">Total</th>
+              </tr>
+            </thead>
+            <tbody id="doc-items-body"></tbody>
+          </table>
+
+          <div class="doc-bottom-grid">
+            <div>
+              <div id="doc-ref-box" class="doc-ref-img-box" style="display:none;">
+                <img id="doc-ref-img" src="" alt="Referencia" />
+                <div id="doc-ref-caption" class="doc-ref-caption"></div>
+              </div>
+            </div>
+            <div>
+              <table class="doc-totals-table">
+                <tr>
+                  <td>Subtotal</td>
+                  <td style="text-align:right; font-weight:600;" id="doc-subtotal">$0.00</td>
+                </tr>
+                <tr id="doc-iva-row">
+                  <td>IVA (<span id="doc-iva-pct">15</span>%)</td>
+                  <td style="text-align:right; font-weight:600;" id="doc-iva">$0.00</td>
+                </tr>
+                <tr class="doc-grand">
+                  <td>TOTAL USD</td>
+                  <td style="text-align:right;" id="doc-total">$0.00</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="doc-terms">
+          <div class="doc-terms-title">Términos y Condiciones</div>
+          <div id="doc-terms-text"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_CFG = 'jg_ing_config_v1';
+    const STORAGE_QUOTES = 'jg_ing_quotes_v1';
+
+    const defaultConfig = {
+      bizName: 'JG Ingeniería',
+      bizSub: 'Ingeniería Electrónica • Impresión 3D • Diseño CAD • Automatización Industrial',
+      bizPhone: '',
+      bizEmail: '',
+      bizCity: 'Cuenca, Ecuador',
+      logoBase64: '',
+      materials: [
+        { name: 'PLA Estándar', costPerGram: 0.05, machineHour: 1.50 },
+        { name: 'PETG Técnico', costPerGram: 0.07, machineHour: 1.80 },
+        { name: 'TPU Flexible', costPerGram: 0.09, machineHour: 2.00 }
+      ],
+      cadBasic: 12.00,
+      cadMid: 18.00,
+      cadAdv: 25.00,
+      elecHour: 15.00,
+      elecMargin: 25,
+      autoHour: 20.00,
+      autoMargin: 25,
+      ivaRate: 15,
+      prefix: 'COT-2026-',
+      nextNumber: 1,
+      terms: '• Forma de pago: 50% de anticipo para iniciar fabricación/diseño y 50% contra entrega.
+• Los tiempos de entrega corren a partir de la confirmación del anticipo.
+• Cotización válida por los días indicados en el encabezado.'
+    };
+
+    let config = loadConfig();
+    let quotesHistory = loadQuotes();
+    let currentItems = [];
+    let currentRefImage = '';
+    let editingQuoteId = null;
+
+    function loadConfig() {
+      try {
+        const saved = localStorage.getItem(STORAGE_CFG);
+        return saved ? { ...defaultConfig, ...JSON.parse(saved) } : { ...defaultConfig };
+      } catch (e) {
+        return { ...defaultConfig };
+      }
+    }
+
+    function loadQuotes() {
+      try {
+        const saved = localStorage.getItem(STORAGE_QUOTES);
+        return saved ? JSON.parse(saved) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function formatMoney(val) {
+      return '$' + (Number(val) || 0).toFixed(2);
+    }
+
+    function padNumber(num, size = 3) {
+      let s = String(num);
+      while (s.length < size) s = '0' + s;
+      return s;
+    }
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      if (tabName === 'historial') renderHistory();
+      if (tabName === 'ajustes') populateSettingsForm();
+    }
+
+    function updateHeaderBadge() {
+      document.getElementById('header-biz-name').textContent = config.bizName || 'JG Ingeniería';
+      document.getElementById('header-quote-badge').textContent = document.getElementById('q-number').value || '';
+    }
+
+    function initApp() {
+      populateSettingsForm();
+      resetCurrentQuote(false);
+      renderCategoryFields();
+    }
+
+    function resetCurrentQuote(notify = true) {
+      editingQuoteId = null;
+      currentItems = [];
+      currentRefImage = '';
+      document.getElementById('q-number').value = config.prefix + padNumber(config.nextNumber);
+      document.getElementById('q-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('q-client').value = '';
+      document.getElementById('q-validity').value = 15;
+      document.getElementById('q-project').value = '';
+      document.getElementById('q-client-id').value = '';
+      document.getElementById('q-ref-image-input').value = '';
+      document.getElementById('q-ref-caption').value = '';
+      document.getElementById('ref-image-preview-wrap').style.display = 'none';
+      document.getElementById('q-apply-iva').checked = true;
+      document.getElementById('q-iva-rate').value = config.ivaRate;
+      document.getElementById('q-terms').value = config.terms;
+      updateHeaderBadge();
+      renderItemsList();
+      recalcTotals();
+      if (notify) showToast('Formulario listo para nueva cotización');
+    }
+
+    function renderCategoryFields() {
+      const cat = document.getElementById('item-category').value;
+      const box = document.getElementById('dynamic-rubro-fields');
+
+      if (cat === '3d_print') {
+        const matOptions = config.materials.map((m, idx) =>
+          `<option value="${idx}">${m.name} ($${m.costPerGram}/g • $${m.machineHour}/h)</option>`
+        ).join('');
+        box.innerHTML = `
+          <div class="form-group">
+            <label>Material / Filamento</label>
+            <select id="f-3d-mat" onchange="recalcUnitPrice()">${matOptions}</select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Filamento ocupado (g)</label>
+              <input type="number" id="f-3d-grams" value="50" min="0" step="1" oninput="recalcUnitPrice()" />
+            </div>
+            <div class="form-group">
+              <label>Horas impresión (interno)</label>
+              <input type="number" id="f-3d-hours" value="3" min="0" step="0.5" oninput="recalcUnitPrice()" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Postprocesado / Insumos ($)</label>
+              <input type="number" id="f-3d-post" value="0" min="0" step="0.5" oninput="recalcUnitPrice()" />
+            </div>
+            <div class="form-group">
+              <label>Tiempo estimado al cliente</label>
+              <input type="text" id="f-3d-client-time" value="2 a 3 días hábiles" placeholder="Ej. 48 horas" />
+            </div>
+          </div>
+        `;
+      } else if (cat === '3d_design') {
+        box.innerHTML = `
+          <div class="form-row">
+            <div class="form-group">
+              <label>Complejidad de Diseño</label>
+              <select id="f-cad-level" onchange="recalcUnitPrice()">
+                <option value="basic">Básico ($${config.cadBasic}/h)</option>
+                <option value="mid" selected>Intermedio ($${config.cadMid}/h)</option>
+                <option value="adv">Avanzado ($${config.cadAdv}/h)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Horas estimadas</label>
+              <input type="number" id="f-cad-hours" value="2" min="0.5" step="0.5" oninput="recalcUnitPrice()" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Tiempo de entrega al cliente (opcional)</label>
+            <input type="text" id="f-client-time" value="2 días hábiles" />
+          </div>
+        `;
+      } else if (cat === 'electronics') {
+        box.innerHTML = `
+          <div class="form-row">
+            <div class="form-group">
+              <label>Costo Componentes ($)</label>
+              <input type="number" id="f-elec-comp" value="0" min="0" step="1" oninput="recalcUnitPrice()" />
+            </div>
+            <div class="form-group">
+              <label>Margen Componentes (%)</label>
+              <input type="number" id="f-elec-margin" value="${config.elecMargin}" min="0" step="1" oninput="recalcUnitPrice()" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Horas Ing. / Ensamblaje</label>
+              <input type="number" id="f-elec-hours" value="4" min="0" step="0.5" oninput="recalcUnitPrice()" />
+            </div>
+            <div class="form-group">
+              <label>Tiempo entrega cliente</label>
+              <input type="text" id="f-client-time" value="5 días hábiles" />
+            </div>
+          </div>
+        `;
+      } else if (cat === 'automation') {
+        box.innerHTML = `
+          <div class="form-row">
+            <div class="form-group">
+              <label>Costo Materiales / Equipos ($)</label>
+              <input type="number" id="f-auto-comp" value="0" min="0" step="1" oninput="recalcUnitPrice()" />
+            </div>
+            <div class="form-group">
+              <label>Margen Materiales (%)</label>
+              <input type="number" id="f-auto-margin" value="${config.autoMargin}" min="0" step="1" oninput="recalcUnitPrice()" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Horas Armado / Prog. PLC</label>
+              <input type="number" id="f-auto-hours" value="8" min="0" step="0.5" oninput="recalcUnitPrice()" />
+            </div>
+            <div class="form-group">
+              <label>Tiempo entrega cliente</label>
+              <input type="text" id="f-client-time" value="7 a 10 días hábiles" />
+            </div>
+          </div>
+        `;
+      }
+      recalcUnitPrice();
+    }
+
+    function recalcUnitPrice() {
+      const cat = document.getElementById('item-category').value;
+      let unit = 0;
+
+      if (cat === '3d_print') {
+        const matIdx = parseInt(document.getElementById('f-3d-mat')?.value || 0, 10);
+        const mat = config.materials[matIdx] || { costPerGram: 0.05, machineHour: 1.5 };
+        const grams = parseFloat(document.getElementById('f-3d-grams')?.value || 0);
+        const hours = parseFloat(document.getElementById('f-3d-hours')?.value || 0);
+        const post = parseFloat(document.getElementById('f-3d-post')?.value || 0);
+        unit = (grams * mat.costPerGram) + (hours * mat.machineHour) + post;
+      } else if (cat === '3d_design') {
+        const lvl = document.getElementById('f-cad-level')?.value || 'mid';
+        const hours = parseFloat(document.getElementById('f-cad-hours')?.value || 0);
+        const rate = lvl === 'basic' ? config.cadBasic : (lvl === 'adv' ? config.cadAdv : config.cadMid);
+        unit = hours * rate;
+      } else if (cat === 'electronics') {
+        const comp = parseFloat(document.getElementById('f-elec-comp')?.value || 0);
+        const margin = parseFloat(document.getElementById('f-elec-margin')?.value || 0);
+        const hours = parseFloat(document.getElementById('f-elec-hours')?.value || 0);
+        unit = comp * (1 + margin / 100) + (hours * config.elecHour);
+      } else if (cat === 'automation') {
+        const comp = parseFloat(document.getElementById('f-auto-comp')?.value || 0);
+        const margin = parseFloat(document.getElementById('f-auto-margin')?.value || 0);
+        const hours = parseFloat(document.getElementById('f-auto-hours')?.value || 0);
+        unit = comp * (1 + margin / 100) + (hours * config.autoHour);
+      }
+
+      document.getElementById('item-unit-price').value = unit.toFixed(2);
+    }
+
+    function getCategoryLabel(cat) {
+      const map = {
+        '3d_print': 'Impresión 3D',
+        '3d_design': 'Diseño 3D (CAD)',
+        'electronics': 'Electrónica',
+        'automation': 'Automatización'
+      };
+      return map[cat] || 'Servicio';
+    }
+
+    function addItemToQuote() {
+      const cat = document.getElementById('item-category').value;
+      const desc = document.getElementById('item-desc').value.trim();
+      const qty = parseInt(document.getElementById('item-qty').value || 1, 10);
+      const unitPrice = parseFloat(document.getElementById('item-unit-price').value || 0);
+
+      if (!desc) {
+        showToast('Escribe una descripción para el ítem');
+        return;
+      }
+
+      let clientTime = '';
+      if (cat === '3d_print') {
+        clientTime = document.getElementById('f-3d-client-time')?.value.trim() || 'A convenir';
+      } else {
+        clientTime = document.getElementById('f-client-time')?.value.trim() || 'A convenir';
+      }
+
+      currentItems.push({
+        id: Date.now(),
+        category: cat,
+        categoryLabel: getCategoryLabel(cat),
+        desc,
+        clientTime,
+        qty,
+        unitPrice,
+        total: qty * unitPrice
+      });
+
+      document.getElementById('item-desc').value = '';
+      document.getElementById('item-qty').value = 1;
+      renderItemsList();
+      recalcTotals();
+      showToast('Ítem agregado');
+    }
+
+    function removeItem(id) {
+      currentItems = currentItems.filter(i => i.id !== id);
+      renderItemsList();
+      recalcTotals();
+    }
+
+    function renderItemsList() {
+      const container = document.getElementById('items-container');
+      document.getElementById('items-count').textContent = currentItems.length;
+
+      if (currentItems.length === 0) {
+        container.innerHTML = `<p style="color: var(--muted); font-size: 0.88rem; text-align: center; padding: 10px 0;">Aún no has agregado ítems a esta cotización.</p>`;
+        return;
+      }
+
+      container.innerHTML = currentItems.map(item => `
+        <div class="item-list-card">
+          <div class="item-list-header">
+            <div>
+              <span class="item-badge">${item.categoryLabel}</span>
+              <div style="font-weight:700; font-size:0.93rem;">${item.desc}</div>
+              <div style="font-size:0.8rem; color:var(--muted); margin-top:3px;">
+                Cant: <strong>${item.qty}</strong> × ${formatMoney(item.unitPrice)} • Tiempo: ${item.clientTime}
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:800; color:var(--primary); margin-bottom:4px;">${formatMoney(item.total)}</div>
+              <button type="button" class="btn btn-danger" onclick="removeItem(${item.id})">Eliminar</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function recalcTotals() {
+      const subtotal = currentItems.reduce((acc, item) => acc + item.total, 0);
+      const applyIva = document.getElementById('q-apply-iva').checked;
+      const rate = applyIva ? parseFloat(document.getElementById('q-iva-rate').value || 0) : 0;
+      const iva = subtotal * (rate / 100);
+      const total = subtotal + iva;
+
+      document.getElementById('display-subtotal').textContent = formatMoney(subtotal);
+      document.getElementById('display-iva-pct').textContent = rate;
+      document.getElementById('display-iva').textContent = formatMoney(iva);
+      document.getElementById('display-total').textContent = formatMoney(total);
+    }
+
+    function compressImage(file, maxWidth, callback) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          let w = img.width;
+          let h = img.height;
+          if (w > maxWidth) {
+            h = Math.round((h * maxWidth) / w);
+            w = maxWidth;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', 0.78));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleRefImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      compressImage(file, 700, (dataUrl) => {
+        currentRefImage = dataUrl;
+        document.getElementById('ref-image-preview').src = dataUrl;
+        document.getElementById('ref-image-preview-wrap').style.display = 'block';
+      });
+    }
+
+    function removeRefImage() {
+      currentRefImage = '';
+      document.getElementById('q-ref-image-input').value = '';
+      document.getElementById('ref-image-preview-wrap').style.display = 'none';
+    }
+
+    function populateDocumentTemplate() {
+      const qNum = document.getElementById('q-number').value.trim() || 'COT-001';
+      const qDate = document.getElementById('q-date').value;
+      const qVal = document.getElementById('q-validity').value || '15';
+      const client = document.getElementById('q-client').value.trim() || 'Cliente General';
+      const project = document.getElementById('q-project').value.trim();
+      const clientId = document.getElementById('q-client-id').value.trim();
+      const terms = document.getElementById('q-terms').value;
+
+      document.getElementById('doc-biz-name').textContent = config.bizName || 'JG Ingeniería';
+      document.getElementById('doc-biz-sub').textContent = config.bizSub || '';
+      const contactParts = [config.bizCity, config.bizPhone, config.bizEmail].filter(Boolean);
+      document.getElementById('doc-biz-contact').textContent = contactParts.join(' • ');
+
+      const logoImg = document.getElementById('doc-logo-img');
+      if (config.logoBase64) {
+        logoImg.src = config.logoBase64;
+        logoImg.style.display = 'block';
+      } else {
+        logoImg.style.display = 'none';
+      }
+
+      document.getElementById('doc-q-num').textContent = qNum;
+      document.getElementById('doc-q-date').textContent = qDate;
+      document.getElementById('doc-q-val').textContent = qVal + ' días';
+
+      document.getElementById('doc-client-name').textContent = client;
+      document.getElementById('doc-client-project').textContent = project || 'No especificado';
+      document.getElementById('doc-client-id').textContent = clientId || 'No especificado';
+
+      const tbody = document.getElementById('doc-items-body');
+      tbody.innerHTML = currentItems.map((it, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>
+            <div style="font-size:10.5px; font-weight:700; color:#0284c7; text-transform:uppercase;">${it.categoryLabel}</div>
+            <div style="font-weight:600; color:#0f172a;">${it.desc}</div>
+          </td>
+          <td>${it.clientTime || '-'}</td>
+          <td style="text-align:center;">${it.qty}</td>
+          <td style="text-align:right;">${formatMoney(it.unitPrice)}</td>
+          <td style="text-align:right; font-weight:700;">${formatMoney(it.total)}</td>
+        </tr>
+      `).join('');
+
+      const refBox = document.getElementById('doc-ref-box');
+      if (currentRefImage) {
+        document.getElementById('doc-ref-img').src = currentRefImage;
+        document.getElementById('doc-ref-caption').textContent = document.getElementById('q-ref-caption').value.trim();
+        refBox.style.display = 'block';
+      } else {
+        refBox.style.display = 'none';
+      }
+
+      const subtotal = currentItems.reduce((acc, item) => acc + item.total, 0);
+      const applyIva = document.getElementById('q-apply-iva').checked;
+      const rate = applyIva ? parseFloat(document.getElementById('q-iva-rate').value || 0) : 0;
+      const iva = subtotal * (rate / 100);
+      const total = subtotal + iva;
+
+      document.getElementById('doc-subtotal').textContent = formatMoney(subtotal);
+      document.getElementById('doc-iva-row').style.display = applyIva ? 'table-row' : 'none';
+      document.getElementById('doc-iva-pct').textContent = rate;
+      document.getElementById('doc-iva').textContent = formatMoney(iva);
+      document.getElementById('doc-total').textContent = formatMoney(total);
+      document.getElementById('doc-terms-text').textContent = terms;
+    }
+
+    function openPreviewModal() {
+      if (currentItems.length === 0) {
+        showToast('Agrega al menos un ítem antes de previsualizar');
+        return;
+      }
+      populateDocumentTemplate();
+      document.getElementById('preview-modal').classList.add('open');
+    }
+
+    function closePreviewModal() {
+      document.getElementById('preview-modal').classList.remove('open');
+    }
+
+    async function exportDirect(type) {
+      if (currentItems.length === 0) {
+        showToast('Agrega al menos un ítem primero');
+        return;
+      }
+      openPreviewModal();
+      await new Promise(r => setTimeout(r, 250));
+      await generateExport(type);
+    }
+
+    async function generateExport(type) {
+      if (typeof html2canvas === 'undefined') {
+        showToast('Necesitas conexión a internet para cargar el motor de exportación');
+        return;
+      }
+      showToast('Generando archivo, espera un momento...');
+      const docEl = document.getElementById('quote-document');
+      const qNum = (document.getElementById('q-number').value.trim() || 'Cotizacion').replace(/[^a-zA-Z0-9-_]/g, '_');
+
+      try {
+        const canvas = await html2canvas(docEl, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff'
+        });
+
+        if (type === 'png') {
+          const link = document.createElement('a');
+          link.download = `${qNum}.png`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+          showToast('Imagen PNG descargada');
+        } else if (type === 'pdf') {
+          const { jsPDF } = window.jspdf;
+          const imgData = canvas.toDataURL('image/jpeg', 0.95);
+          const pdf = new jsPDF('p', 'mm', 'a4');
+          const pdfWidth = pdf.internal.pageSize.getWidth();
+          const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+          pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+          pdf.save(`${qNum}.pdf`);
+          showToast('PDF descargado');
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Error al exportar el documento');
+      }
+    }
+
+    async function shareImageNative() {
+      if (typeof html2canvas === 'undefined') {
+        showToast('Requiere conexión para generar la imagen');
+        return;
+      }
+      const docEl = document.getElementById('quote-document');
+      const qNum = (document.getElementById('q-number').value.trim() || 'Cotizacion').replace(/[^a-zA-Z0-9-_]/g, '_');
+
+      try {
+        const canvas = await html2canvas(docEl, { scale: 2, backgroundColor: '#ffffff' });
+        canvas.toBlob(async (blob) => {
+          const file = new File([blob], `${qNum}.png`, { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: `Cotización ${qNum}`,
+              text: `Cotización de ${config.bizName}`
+            });
+          } else {
+            showToast('Tu navegador no soporta compartir directo; usa PNG o PDF');
+          }
+        }, 'image/png');
+      } catch (e) {
+        showToast('No se pudo compartir');
+      }
+    }
+
+    function saveCurrentQuote() {
+      const client = document.getElementById('q-client').value.trim();
+      if (!client) {
+        showToast('Ingresa el nombre del cliente para guardar');
+        return;
+      }
+      if (currentItems.length === 0) {
+        showToast('Agrega al menos un ítem');
+        return;
+      }
+
+      const subtotal = currentItems.reduce((acc, item) => acc + item.total, 0);
+      const applyIva = document.getElementById('q-apply-iva').checked;
+      const ivaRate = parseFloat(document.getElementById('q-iva-rate').value || 0);
+      const total = subtotal * (1 + (applyIva ? ivaRate / 100 : 0));
+
+      const quoteObj = {
+        id: editingQuoteId || Date.now(),
+        number: document.getElementById('q-number').value.trim(),
+        date: document.getElementById('q-date').value,
+        validity: document.getElementById('q-validity').value,
+        client,
+        project: document.getElementById('q-project').value.trim(),
+        clientId: document.getElementById('q-client-id').value.trim(),
+        items: [...currentItems],
+        refImage: currentRefImage,
+        refCaption: document.getElementById('q-ref-caption').value.trim(),
+        applyIva,
+        ivaRate,
+        terms: document.getElementById('q-terms').value,
+        total
+      };
+
+      if (editingQuoteId) {
+        const idx = quotesHistory.findIndex(q => q.id === editingQuoteId);
+        if (idx !== -1) quotesHistory[idx] = quoteObj;
+      } else {
+        quotesHistory.unshift(quoteObj);
+        editingQuoteId = quoteObj.id;
+        config.nextNumber = (parseInt(config.nextNumber, 10) || 1) + 1;
+        localStorage.setItem(STORAGE_CFG, JSON.stringify(config));
+      }
+
+      localStorage.setItem(STORAGE_QUOTES, JSON.stringify(quotesHistory));
+      showToast('Cotización guardada en el historial');
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('history-list');
+      const query = (document.getElementById('history-search').value || '').toLowerCase();
+      const filtered = quotesHistory.filter(q =>
+        q.client.toLowerCase().includes(query) || q.number.toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<p style="color:var(--muted); text-align:center; padding:16px 0; font-size:0.9rem;">No hay cotizaciones guardadas.</p>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(q => `
+        <div class="item-list-card">
+          <div class="item-list-header">
+            <div>
+              <span class="item-badge">${q.number}</span>
+              <div style="font-weight:700; font-size:0.95rem;">${q.client}</div>
+              <div style="font-size:0.8rem; color:var(--muted);">${q.date} • ${q.items.length} ítem(s)</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:800; color:var(--primary); font-size:1rem;">${formatMoney(q.total)}</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="loadQuoteIntoEditor(${q.id}, false)">Abrir</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadQuoteIntoEditor(${q.id}, true)">Duplicar</button>
+            <button type="button" class="btn btn-danger" onclick="deleteQuote(${q.id})">Borrar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function loadQuoteIntoEditor(id, asDuplicate) {
+      const q = quotesHistory.find(item => item.id === id);
+      if (!q) return;
+
+      editingQuoteId = asDuplicate ? null : q.id;
+      document.getElementById('q-number').value = asDuplicate ? (config.prefix + padNumber(config.nextNumber)) : q.number;
+      document.getElementById('q-date').value = asDuplicate ? new Date().toISOString().split('T')[0] : q.date;
+      document.getElementById('q-validity').value = q.validity;
+      document.getElementById('q-client').value = q.client;
+      document.getElementById('q-project').value = q.project || '';
+      document.getElementById('q-client-id').value = q.clientId || '';
+      currentItems = JSON.parse(JSON.stringify(q.items));
+      currentRefImage = q.refImage || '';
+      document.getElementById('q-ref-caption').value = q.refCaption || '';
+
+      if (currentRefImage) {
+        document.getElementById('ref-image-preview').src = currentRefImage;
+        document.getElementById('ref-image-preview-wrap').style.display = 'block';
+      } else {
+        document.getElementById('ref-image-preview-wrap').style.display = 'none';
+      }
+
+      document.getElementById('q-apply-iva').checked = q.applyIva;
+      document.getElementById('q-iva-rate').value = q.ivaRate;
+      document.getElementById('q-terms').value = q.terms;
+
+      updateHeaderBadge();
+      renderItemsList();
+      recalcTotals();
+      switchTab('cotizar', document.querySelector('nav.bottom-nav button'));
+      showToast(asDuplicate ? 'Cotización duplicada con nuevo número' : 'Cotización cargada');
+    }
+
+    function deleteQuote(id) {
+      quotesHistory = quotesHistory.filter(q => q.id !== id);
+      localStorage.setItem(STORAGE_QUOTES, JSON.stringify(quotesHistory));
+      renderHistory();
+      showToast('Cotización eliminada');
+    }
+
+    function populateSettingsForm() {
+      document.getElementById('cfg-biz-name').value = config.bizName;
+      document.getElementById('cfg-biz-sub').value = config.bizSub;
+      document.getElementById('cfg-biz-phone').value = config.bizPhone;
+      document.getElementById('cfg-biz-email').value = config.bizEmail;
+      document.getElementById('cfg-biz-city').value = config.bizCity;
+
+      if (config.logoBase64) {
+        document.getElementById('cfg-logo-preview').src = config.logoBase64;
+        document.getElementById('cfg-logo-preview-wrap').style.display = 'block';
+      } else {
+        document.getElementById('cfg-logo-preview-wrap').style.display = 'none';
+      }
+
+      document.getElementById('cfg-cad-basic').value = config.cadBasic;
+      document.getElementById('cfg-cad-mid').value = config.cadMid;
+      document.getElementById('cfg-cad-adv').value = config.cadAdv;
+      document.getElementById('cfg-elec-hour').value = config.elecHour;
+      document.getElementById('cfg-elec-margin').value = config.elecMargin;
+      document.getElementById('cfg-auto-hour').value = config.autoHour;
+      document.getElementById('cfg-auto-margin').value = config.autoMargin;
+      document.getElementById('cfg-iva').value = config.ivaRate;
+      document.getElementById('cfg-prefix').value = config.prefix;
+      document.getElementById('cfg-next-num').value = config.nextNumber;
+      document.getElementById('cfg-terms').value = config.terms;
+
+      renderMaterialsConfig();
+    }
+
+    function renderMaterialsConfig() {
+      const box = document.getElementById('cfg-materials-list');
+      box.innerHTML = config.materials.map((m, idx) => `
+        <div class="mat-row">
+          <input type="text" value="${m.name}" placeholder="Material" onchange="config.materials[${idx}].name = this.value" />
+          <input type="number" value="${m.costPerGram}" step="0.01" placeholder="$/g" onchange="config.materials[${idx}].costPerGram = parseFloat(this.value)||0" />
+          <input type="number" value="${m.machineHour}" step="0.1" placeholder="$/h" onchange="config.materials[${idx}].machineHour = parseFloat(this.value)||0" />
+          <button type="button" class="btn btn-danger" onclick="removeMaterialRow(${idx})">X</button>
+        </div>
+      `).join('');
+    }
+
+    function addMaterialRow() {
+      config.materials.push({ name: 'Nuevo Material', costPerGram: 0.06, machineHour: 1.50 });
+      renderMaterialsConfig();
+    }
+
+    function removeMaterialRow(idx) {
+      if (config.materials.length <= 1) return;
+      config.materials.splice(idx, 1);
+      renderMaterialsConfig();
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      compressImage(file, 300, (dataUrl) => {
+        config.logoBase64 = dataUrl;
+        document.getElementById('cfg-logo-preview').src = dataUrl;
+        document.getElementById('cfg-logo-preview-wrap').style.display = 'block';
+      });
+    }
+
+    function removeLogo() {
+      config.logoBase64 = '';
+      document.getElementById('cfg-logo-preview-wrap').style.display = 'none';
+    }
+
+    function saveSettings() {
+      config.bizName = document.getElementById('cfg-biz-name').value.trim() || 'JG Ingeniería';
+      config.bizSub = document.getElementById('cfg-biz-sub').value.trim();
+      config.bizPhone = document.getElementById('cfg-biz-phone').value.trim();
+      config.bizEmail = document.getElementById('cfg-biz-email').value.trim();
+      config.bizCity = document.getElementById('cfg-biz-city').value.trim();
+
+      config.cadBasic = parseFloat(document.getElementById('cfg-cad-basic').value) || 0;
+      config.cadMid = parseFloat(document.getElementById('cfg-cad-mid').value) || 0;
+      config.cadAdv = parseFloat(document.getElementById('cfg-cad-adv').value) || 0;
+      config.elecHour = parseFloat(document.getElementById('cfg-elec-hour').value) || 0;
+      config.elecMargin = parseFloat(document.getElementById('cfg-elec-margin').value) || 0;
+      config.autoHour = parseFloat(document.getElementById('cfg-auto-hour').value) || 0;
+      config.autoMargin = parseFloat(document.getElementById('cfg-auto-margin').value) || 0;
+      config.ivaRate = parseFloat(document.getElementById('cfg-iva').value) || 0;
+      config.prefix = document.getElementById('cfg-prefix').value;
+      config.nextNumber = parseInt(document.getElementById('cfg-next-num').value, 10) || 1;
+      config.terms = document.getElementById('cfg-terms').value;
+
+      localStorage.setItem(STORAGE_CFG, JSON.stringify(config));
+      updateHeaderBadge();
+      renderCategoryFields();
+      showToast('Configuración guardada');
+    }
+
+    function exportBackupJSON() {
+      const payload = { config, quotesHistory };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const link = document.createElement('a');
+      link.download = `JG_Ingenieria_Respaldo_${new Date().toISOString().split('T')[0]}.json`;
+      link.href = URL.createObjectURL(blob);
+      link.click();
+      showToast('Respaldo JSON descargado');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed.config) {
+            config = { ...defaultConfig, ...parsed.config };
+            localStorage.setItem(STORAGE_CFG, JSON.stringify(config));
+          }
+          if (Array.isArray(parsed.quotesHistory)) {
+            quotesHistory = parsed.quotesHistory;
+            localStorage.setItem(STORAGE_QUOTES, JSON.stringify(quotesHistory));
+          }
+          populateSettingsForm();
+          resetCurrentQuote(false);
+          showToast('Respaldo restaurado con éxito');
+        } catch (err) {
+          showToast('Archivo de respaldo inválido');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
