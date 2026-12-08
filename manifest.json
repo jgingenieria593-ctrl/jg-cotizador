@@ -1,7 +1,7 @@
 {
   "name": "JG Cotizador",
   "short_name": "JG Cot",
-  "description": "Cotizador móvil de JG Ingeniería"
+  "description": "Cotizador móvil de JG Ingeniería",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f1f5f9",
