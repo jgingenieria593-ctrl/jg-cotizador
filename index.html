@@ -724,7 +724,15 @@
     <div>
       <h1 id="header-biz-name">JG Ingeniería</h1>
     </div>
+    <div style="display:flex; align-items:center; gap:8px;">
     <span id="header-quote-badge">COT-2026-001</span>
+    <button type="button" class="btn btn-outline btn-sm" id="btn-google-login" onclick="loginWithGoogle()">
+	Entrar con Google
+      </button>
+      <button type="button" class="btn btn-danger" id="btn-google-logout" onclick="logoutAccount()" style="display:none;">
+        Salir
+      </button>
+    </div>
   </header>
 
   <div id="toast" class="toast">Mensaje</div>
@@ -2517,7 +2525,17 @@
     }
   }
 
-  auth.onAuthStateChanged((user) => {
+auth.onAuthStateChanged((user) => {
+    const loginBtn = document.getElementById("btn-google-login");
+    const logoutBtn = document.getElementById("btn-google-logout");
+
+    if (loginBtn) {
+      loginBtn.style.display = user ? "none" : "inline-flex";
+    }
+    if (logoutBtn) {
+      logoutBtn.style.display = user ? "inline-flex" : "none";
+    }
+
     if (user) {
       CLOUD_DOC = db.collection("cotizadores").doc(user.uid);
       syncFromCloud();
