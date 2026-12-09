@@ -2373,6 +2373,7 @@
   </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
   const firebaseConfig = {
     apiKey: "AIzaSyCociHPc3l3R1W5D98fuyu0tKSas1AwzI0",
@@ -2384,74 +2385,11 @@
     measurementId: "G-159TD5KMZC"
   };
 
-  firebase.initializeApp(firebaseConfig);
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+
   const db = firebase.firestore();
-
-
-  async function syncFromCloud() {
-    try {
-      const snap = await CLOUD_DOC.get();
-      if (!snap.exists) return;
-      const data = snap.data();
-
-      if (data.config) {
-        config = { ...defaultConfig, ...data.config };
-        localStorage.setItem(STORAGE_CFG, JSON.stringify(config));
-      }
-      if (Array.isArray(data.quotesHistory)) {
-        quotesHistory = data.quotesHistory;
-        localStorage.setItem(STORAGE_QUOTES, JSON.stringify(quotesHistory));
-      }
-
-      if (typeof populateSettingsForm === "function") populateSettingsForm();
-      if (typeof refreshSavedClientsDropdown === "function") refreshSavedClientsDropdown();
-      if (!editingQuoteId && typeof resetCurrentQuote === "function") {
-        resetCurrentQuote(false);
-      }
-      if (typeof renderHistory === "function") renderHistory();
-    } catch (err) {
-      console.error("Error al descargar de Firestore:", err);
-    }
-  }
-
-  const _origSaveCurrentQuote = window.saveCurrentQuote;
-  if (typeof _origSaveCurrentQuote === "function") {
-    window.saveCurrentQuote = function() {
-      _origSaveCurrentQuote.apply(this, arguments);
-      syncToCloud();
-    };
-  }
-
-  const _origChangeQuoteStatus = window.changeQuoteStatus;
-  if (typeof _origChangeQuoteStatus === "function") {
-    window.changeQuoteStatus = function() {
-      _origChangeQuoteStatus.apply(this, arguments);
-      syncToCloud();
-    };
-  }
-
-  const _origDeleteQuote = window.deleteQuote;
-  if (typeof _origDeleteQuote === "function") {
-    window.deleteQuote = function() {
-      _origDeleteQuote.apply(this, arguments);
-      syncToCloud();
-    };
-  }
-
-  const _origSaveSettings = window.saveSettings;
-  if (typeof _origSaveSettings === "function") {
-    window.saveSettings = function() {
-      _origSaveSettings.apply(this, arguments);
-      syncToCloud();
-    };
-  }
-
-  window.addEventListener("DOMContentLoaded", () => {
-    setTimeout(syncFromCloud, 300);
-  });
-</script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script>
   const auth = firebase.auth();
   let CLOUD_DOC = null;
 
@@ -2512,16 +2450,11 @@
     }
   }
 
-auth.onAuthStateChanged((user) => {
+  auth.onAuthStateChanged((user) => {
     const loginBtn = document.getElementById("btn-google-login");
     const logoutBtn = document.getElementById("btn-google-logout");
-
-    if (loginBtn) {
-      loginBtn.style.display = user ? "none" : "inline-flex";
-    }
-    if (logoutBtn) {
-      logoutBtn.style.display = user ? "inline-flex" : "none";
-    }
+    if (loginBtn) loginBtn.style.display = user ? "none" : "inline-flex";
+    if (logoutBtn) logoutBtn.style.display = user ? "inline-flex" : "none";
 
     if (user) {
       CLOUD_DOC = db.collection("cotizadores").doc(user.uid);
