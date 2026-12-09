@@ -2386,20 +2386,7 @@
 
   firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
-  const CLOUD_DOC = db.collection("cotizadores").doc("jg_ingenieria_principal");
 
-  async function syncToCloud() {
-    try {
-      await CLOUD_DOC.set({
-        config: config,
-        quotesHistory: quotesHistory,
-        updatedAt: Date.now()
-      }, { merge: true });
-    } catch (err) {
-      console.error("Error al sincronizar con Firestore:", err);
-      if (typeof showToast === "function") showToast("Guardado local; revisa conexión o reglas Firestore");
-    }
-  }
 
   async function syncFromCloud() {
     try {
