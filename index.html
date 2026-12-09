@@ -2363,5 +2363,200 @@
 
     window.addEventListener('DOMContentLoaded', initApp);
   </script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyCociHPc3l3R1W5D98fuyu0tKSas1AwzI0",
+    authDomain: "jg-cotizador.firebaseapp.com",
+    projectId: "jg-cotizador",
+    storageBucket: "jg-cotizador.firebasestorage.app",
+    messagingSenderId: "1006316505510",
+    appId: "1:1006316505510:web:83cdcb1e219849730f6767",
+    measurementId: "G-159TD5KMZC"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+  const CLOUD_DOC = db.collection("cotizadores").doc("jg_ingenieria_principal");
+
+  async function syncToCloud() {
+    try {
+      await CLOUD_DOC.set({
+        config: config,
+        quotesHistory: quotesHistory,
+        updatedAt: Date.now()
+      }, { merge: true });
+    } catch (err) {
+      console.error("Error al sincronizar con Firestore:", err);
+      if (typeof showToast === "function") showToast("Guardado local; revisa conexión o reglas Firestore");
+    }
+  }
+
+  async function syncFromCloud() {
+    try {
+      const snap = await CLOUD_DOC.get();
+      if (!snap.exists) return;
+      const data = snap.data();
+
+      if (data.config) {
+        config = { ...defaultConfig, ...data.config };
+        localStorage.setItem(STORAGE_CFG, JSON.stringify(config));
+      }
+      if (Array.isArray(data.quotesHistory)) {
+        quotesHistory = data.quotesHistory;
+        localStorage.setItem(STORAGE_QUOTES, JSON.stringify(quotesHistory));
+      }
+
+      if (typeof populateSettingsForm === "function") populateSettingsForm();
+      if (typeof refreshSavedClientsDropdown === "function") refreshSavedClientsDropdown();
+      if (!editingQuoteId && typeof resetCurrentQuote === "function") {
+        resetCurrentQuote(false);
+      }
+      if (typeof renderHistory === "function") renderHistory();
+    } catch (err) {
+      console.error("Error al descargar de Firestore:", err);
+    }
+  }
+
+  const _origSaveCurrentQuote = window.saveCurrentQuote;
+  if (typeof _origSaveCurrentQuote === "function") {
+    window.saveCurrentQuote = function() {
+      _origSaveCurrentQuote.apply(this, arguments);
+      syncToCloud();
+    };
+  }
+
+  const _origChangeQuoteStatus = window.changeQuoteStatus;
+  if (typeof _origChangeQuoteStatus === "function") {
+    window.changeQuoteStatus = function() {
+      _origChangeQuoteStatus.apply(this, arguments);
+      syncToCloud();
+    };
+  }
+
+  const _origDeleteQuote = window.deleteQuote;
+  if (typeof _origDeleteQuote === "function") {
+    window.deleteQuote = function() {
+      _origDeleteQuote.apply(this, arguments);
+      syncToCloud();
+    };
+  }
+
+  const _origSaveSettings = window.saveSettings;
+  if (typeof _origSaveSettings === "function") {
+    window.saveSettings = function() {
+      _origSaveSettings.apply(this, arguments);
+      syncToCloud();
+    };
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    setTimeout(syncFromCloud, 300);
+  });
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+  const auth = firebase.auth();
+  let CLOUD_DOC = null;
+
+  function loginWithGoogle() {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    auth.signInWithPopup(provider).catch((err) => {
+      console.error("Error al iniciar sesión:", err);
+      if (typeof showToast === "function") showToast("No se pudo iniciar sesión con Google");
+    });
+  }
+
+  function logoutAccount() {
+    auth.signOut().then(() => {
+      CLOUD_DOC = null;
+      if (typeof showToast === "function") showToast("Sesión cerrada");
+    });
+  }
+
+  async function syncToCloud() {
+    if (!CLOUD_DOC) return;
+    try {
+      await CLOUD_DOC.set({
+        config: config,
+        quotesHistory: quotesHistory,
+        updatedAt: Date.now()
+      }, { merge: true });
+    } catch (err) {
+      console.error("Error al sincronizar con Firestore:", err);
+      if (typeof showToast === "function") showToast("Guardado local; revisa conexión o reglas Firestore");
+    }
+  }
+
+  async function syncFromCloud() {
+    if (!CLOUD_DOC) return;
+    try {
+      const snap = await CLOUD_DOC.get();
+      if (!snap.exists) return;
+      const data = snap.data();
+
+      if (data.config) {
+        config = { ...defaultConfig, ...data.config };
+        localStorage.setItem(STORAGE_CFG, JSON.stringify(config));
+      }
+      if (Array.isArray(data.quotesHistory)) {
+        quotesHistory = data.quotesHistory;
+        localStorage.setItem(STORAGE_QUOTES, JSON.stringify(quotesHistory));
+      }
+
+      if (typeof populateSettingsForm === "function") populateSettingsForm();
+      if (typeof refreshSavedClientsDropdown === "function") refreshSavedClientsDropdown();
+      if (!editingQuoteId && typeof resetCurrentQuote === "function") {
+        resetCurrentQuote(false);
+      }
+      if (typeof renderHistory === "function") renderHistory();
+      if (typeof showToast === "function") showToast("Sincronizado con tu cuenta");
+    } catch (err) {
+      console.error("Error al descargar de Firestore:", err);
+    }
+  }
+
+  auth.onAuthStateChanged((user) => {
+    if (user) {
+      CLOUD_DOC = db.collection("cotizadores").doc(user.uid);
+      syncFromCloud();
+    } else {
+      CLOUD_DOC = null;
+    }
+  });
+
+  const _origSaveCurrentQuote = window.saveCurrentQuote;
+  if (typeof _origSaveCurrentQuote === "function") {
+    window.saveCurrentQuote = function() {
+      _origSaveCurrentQuote.apply(this, arguments);
+      syncToCloud();
+    };
+  }
+
+  const _origChangeQuoteStatus = window.changeQuoteStatus;
+  if (typeof _origChangeQuoteStatus === "function") {
+    window.changeQuoteStatus = function() {
+      _origChangeQuoteStatus.apply(this, arguments);
+      syncToCloud();
+    };
+  }
+
+  const _origDeleteQuote = window.deleteQuote;
+  if (typeof _origDeleteQuote === "function") {
+    window.deleteQuote = function() {
+      _origDeleteQuote.apply(this, arguments);
+      syncToCloud();
+    };
+  }
+
+  const _origSaveSettings = window.saveSettings;
+  if (typeof _origSaveSettings === "function") {
+    window.saveSettings = function() {
+      _origSaveSettings.apply(this, arguments);
+      syncToCloud();
+    };
+  }
+</script>
 </body>
 </html>
